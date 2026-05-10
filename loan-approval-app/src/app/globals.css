@@ -1,0 +1,68 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+  
+  /* Overriding Tailwind's default colors with the new palette */
+  --color-blue-400: #d6b889; /* Light Gold */
+  --color-blue-500: #c6a470; /* Gold */
+  --color-blue-600: #b0905d; /* Dark Gold */
+  --color-blue-900: #587a92; /* Steel Blue for dark blue usages */
+  --color-zinc-900: #2c3c4b; /* Dark Slate */
+  --color-slate-900: #2c3c4b; /* Dark Slate */
+}
+
+:root {
+  --background: #2c3c4b;
+  --surface: #587a92;
+  --foreground: #eff2f5;
+  --primary: #c6a470;
+  --primary-hover: #b0905d;
+  --accent: #587a92;
+  --glass: rgba(88, 122, 146, 0.3);
+  --glass-border: rgba(239, 242, 245, 0.15);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  min-height: 100vh;
+}
+
+.glass {
+  background: var(--glass);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--glass-border);
+  border-radius: 1rem;
+}
+
+.gradient-text {
+  background: linear-gradient(135deg, #c6a470 0%, #eff2f5 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.hero-gradient {
+  background: radial-gradient(circle at 50% 50%, rgba(198, 164, 112, 0.15) 0%, transparent 50%);
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+}
+
+/* Hide spin buttons for Chrome, Safari, Edge, Opera */
+input::-webkit-outer-spin-button,
+input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+/* Hide spin buttons for Firefox */
+input[type=number] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
