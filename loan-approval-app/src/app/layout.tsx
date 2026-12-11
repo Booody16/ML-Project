@@ -15,7 +15,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "TrustBank AI | Professional Loan Approval System",
+  title: "Automated Loan Approval System | Professional Loan Approval System",
   description: "Experience the future of banking with our AI-powered loan approval system. Secure, fast, and transparent.",
 };
 

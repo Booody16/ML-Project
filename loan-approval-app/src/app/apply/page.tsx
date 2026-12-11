@@ -32,7 +32,7 @@ const getLoanSchema = (t: any) => z.object({
   income: z.coerce.number().min(500, t("valIncome")),
   monthlyExpenses: z.coerce.number().min(0, t("valExpenses")),
   employment: z.string(),
-  creditScore: z.coerce.number().min(0, t("valCreditMin")).max(100, t("valCreditMax")),
+  creditScore: z.coerce.number().min(300, t("valCreditMin")).max(850, t("valCreditMax")),
   housingStatus: z.string(),
   employerName: z.string().min(2, t("valEmployer")),
   jobTitle: z.string().min(2, t("valJobTitle")),
@@ -95,7 +95,7 @@ export default function ApplyPage() {
       yearsAtJob: 5,
       income: 85000,
       monthlyExpenses: 2000,
-      creditScore: 64,
+      creditScore: 690,
       housingStatus: t("rented"),
       loanAmount: 25000,
       loanPurpose: t("debtConsolidation"),
@@ -137,10 +137,9 @@ export default function ApplyPage() {
     else if (housing === t("withFamily")) score -= 10;
 
     let rawScore = Math.min(Math.max(Math.round(score), 300), 850);
-    let percentageScore = Math.round(((rawScore - 300) / 550) * 100);
     
-    if (formData.creditScore !== percentageScore) {
-      setValue("creditScore", percentageScore, { shouldValidate: true });
+    if (formData.creditScore !== rawScore) {
+      setValue("creditScore", rawScore, { shouldValidate: true });
     }
   }, [formData.income, formData.monthlyExpenses, formData.yearsAtJob, formData.housingStatus, formData.age, formData.creditScore, setValue, t]);
 
@@ -242,9 +241,21 @@ export default function ApplyPage() {
 
       const getEnglishDefaults = (val: string) => val === t("yes") ? "Yes" : "No";
 
+      const getEnglishPurpose = (val: string) => {
+        if (val === t("debtConsolidation")) return "Debt Consolidation";
+        if (val === t("homeImprovement")) return "Home Improvement";
+        if (val === t("medicalExpenses")) return "Medical Expenses";
+        if (val === t("educationTuition")) return "Education/Tuition";
+        if (val === t("businessInvestment")) return "Business Investment";
+        return "Major Purchase";
+      };
+
       let isApproved = false;
       let probability = 0.5;
       let riskScore = 0; // Keeping this for database backwards compatibility
+      let fuzzyScore = 0.5;
+      let fuzzyLabel = "Moderate Risk";
+      let modelType = "XGBoost";
 
       try {
         const mlResponse = await fetch("http://localhost:8000/predict", {
@@ -258,7 +269,10 @@ export default function ApplyPage() {
             yearsAtJob: Number(data.yearsAtJob),
             maritalStatus: getEnglishMarital(data.maritalStatus),
             housingStatus: getEnglishHousing(data.housingStatus),
-            prevDefaults: getEnglishDefaults(data.prevDefaults)
+            prevDefaults: getEnglishDefaults(data.prevDefaults),
+            age: Number(data.age),
+            loanPurpose: getEnglishPurpose(data.loanPurpose),
+            monthlyExpenses: Number(data.monthlyExpenses)
           })
         });
 
@@ -266,6 +280,9 @@ export default function ApplyPage() {
           const mlResult = await mlResponse.json();
           isApproved = mlResult.approved;
           probability = mlResult.probability;
+          fuzzyScore = typeof mlResult.fuzzy_score === "number" ? mlResult.fuzzy_score : 0.5;
+          fuzzyLabel = mlResult.fuzzy_label || "Moderate Risk";
+          modelType = mlResult.model_type || "XGBoost";
           riskScore = isApproved ? 3.0 : 1.0; // Mock score for DB backwards compatibility
         } else {
           console.warn("ML API Error, falling back to rule-based.");
@@ -276,14 +293,18 @@ export default function ApplyPage() {
         const income = Number(data.income);
         const loanAmnt = Number(data.loanAmount);
         const creditScore = Number(data.creditScore);
+        const normalizedCredit = creditScore > 100 ? (creditScore - 300) / 550 : creditScore / 100;
         
-        riskScore = (income / (loanAmnt / (loanTermNum / 12))) + (creditScore / 40);
+        riskScore = (income / (loanAmnt / (loanTermNum / 12))) + (normalizedCredit * 2.5);
         if (data.maritalStatus === t("married")) riskScore += 0.2;
         if (data.housingStatus === t("ownedNoMortgage") || data.housingStatus === t("ownedMortgaged")) riskScore += 0.3;
         if (data.prevDefaults === t("yes")) riskScore -= 1.5;
         
         isApproved = riskScore > 2.5;
         probability = Math.min(Math.max(riskScore / 3.0, 0.1), 0.98);
+        fuzzyScore = 1 - probability;
+        fuzzyLabel = isApproved ? "Low Risk" : "High Risk";
+        modelType = "Rule-Based Fallback";
       }
 
       await addDoc(collection(db, "applications"), {
@@ -293,6 +314,10 @@ export default function ApplyPage() {
         status: "pending",
         riskScore: riskScore,
         probability: probability,
+        aiApproved: isApproved,
+        fuzzyScore: fuzzyScore,
+        fuzzyLabel: fuzzyLabel,
+        modelType: modelType,
         referenceId: refId,
         createdAt: serverTimestamp(),
         updatedAt: serverTimestamp(),

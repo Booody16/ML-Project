@@ -3,3 +3,8 @@ pandas
 scikit-learn
 numpy
 plotly
+fastapi
+uvicorn
+joblib
+pydantic
+xgboost

@@ -9,7 +9,7 @@ const translations = {
     // Nav
     applyNow: "Apply Now",
     staffPortal: "Staff Portal",
-    trustBank: "TrustBank",
+    trustBank: "Automated Loan Approval System",
 
     // Steps
     stepPersonal: "Personal",
@@ -119,7 +119,7 @@ const translations = {
     legalAgreements: "Legal Agreements",
     legalAgreementsSub: "Review our legal terms and electronically sign your application.",
     importantDisclosure: "Important Legal Disclosure",
-    legal1: "1. By submitting this application, you authorize TrustBank AI to perform a hard credit inquiry which may affect your credit score.",
+    legal1: "1. By submitting this application, you authorize the Automated Loan Approval System to perform a hard credit inquiry which may affect your credit score.",
     legal2: "2. You certify that all information provided is true and accurate. Provision of false information is a criminal offense under financial regulations.",
     legal3: "3. Your data will be stored and processed in accordance with our Privacy Policy and GDPR/CCPA standards.",
     legal4: "4. This application does not guarantee approval. All loans are subject to final manual verification by our lending officers.",
@@ -195,7 +195,7 @@ const translations = {
     // Nav
     applyNow: "قدم الآن",
     staffPortal: "بوابة الموظفين",
-    trustBank: "تراست بنك",
+    trustBank: "نظام الموافقة الآلي على القروض",
 
     // Steps
     stepPersonal: "شخصي",
@@ -305,7 +305,7 @@ const translations = {
     legalAgreements: "الاتفاقيات القانونية",
     legalAgreementsSub: "راجع شروطنا القانونية وقم بتوقيع طلبك إلكترونيًا.",
     importantDisclosure: "إفصاح قانوني مهم",
-    legal1: "1. من خلال تقديم هذا الطلب، فإنك تفوض TrustBank AI بإجراء استعلام ائتماني قوي قد يؤثر على درجة الائتمان الخاصة بك.",
+    legal1: "1. من خلال تقديم هذا الطلب، فإنك تفوض نظام الموافقة الآلي على القروض بإجراء استعلام ائتماني قوي قد يؤثر على درجة الائتمان الخاصة بك.",
     legal2: "2. أنت تقر بأن جميع المعلومات المقدمة صحيحة ودقيقة. تقديم معلومات كاذبة يعتبر جريمة جنائية بموجب اللوائح المالية.",
     legal3: "3. سيتم تخزين بياناتك ومعالجتها وفقًا لسياسة الخصوصية الخاصة بنا ومعايير GDPR/CCPA.",
     legal4: "4. هذا الطلب لا يضمن الموافقة. تخضع جميع القروض للتحقق اليدوي النهائي من قبل مسؤولي الإقراض لدينا.",

@@ -11,12 +11,16 @@ class FuzzyRiskEngine:
     def trimf(self, x, abc):
         """Triangular membership function"""
         a, b, c = abc
-        return np.maximum(0, np.minimum((x - a) / (b - a), (c - x) / (c - b)))
+        left = (x - a) / (b - a) if b != a else np.where(x >= b, 1.0, 0.0)
+        right = (c - x) / (c - b) if c != b else np.where(x <= b, 1.0, 0.0)
+        return np.maximum(0.0, np.minimum(left, right))
 
     def trapmf(self, x, abcd):
         """Trapezoidal membership function"""
         a, b, c, d = abcd
-        return np.maximum(0, np.minimum(np.minimum((x - a) / (b - a), 1), (d - x) / (d - c)))
+        left = (x - a) / (b - a) if b != a else np.where(x >= a, 1.0, 0.0)
+        right = (d - x) / (d - c) if d != c else np.where(x <= d, 1.0, 0.0)
+        return np.maximum(0.0, np.minimum(np.minimum(left, 1.0), right))
 
     # --- Membership Functions ---
     def get_ml_membership(self, val):

@@ -1,13 +1,13 @@
-# Project Report: TrustBank AI – Advanced Loan Approval System
+# Project Report: Automated Loan Approval System – Advanced Loan Approval System
 
 **Course:** AI Systems Development / Machine Learning Integration  
-**Project Name:** TrustBank AI  
+**Project Name:** Automated Loan Approval System  
 **Focus:** AI-Assisted Risk Assessment & Manual Decision Workflow  
 
 ---
 
 ## 1. Executive Summary
-TrustBank AI is a sophisticated web application designed to modernize the loan application process. By integrating a **Random Forest Machine Learning model** with a high-end **Next.js frontend**, the system provides real-time risk assessment for loan applicants. Recently, the project transitioned from an automated approval system to an **AI-assisted manual approval model**, ensuring that while AI handles the complex data crunching, human administrators maintain final oversight to ensure ethical and financial compliance.
+Automated Loan Approval System is a sophisticated web application designed to modernize the loan application process. By integrating a **Random Forest Machine Learning model** with a high-end **Next.js frontend**, the system provides real-time risk assessment for loan applicants. Recently, the project transitioned from an automated approval system to an **AI-assisted manual approval model**, ensuring that while AI handles the complex data crunching, human administrators maintain final oversight to ensure ethical and financial compliance.
 
 ---
 

@@ -49,101 +49,7 @@ export default function AdminDashboard() {
     }
   };
 
-  const generateTestData = async () => {
-    try {
-      const names = ["John Doe", "Alice Smith", "Bob Wilson", "Emma Brown", "Youssef Ali", "Leila Hassan", "Chris Evans", "Maria Garcia", "David Chen", "Sarah Miller"];
-      const cities = ["New York", "Los Angeles", "Chicago", "Houston", "Miami"];
-      const states = ["NY", "CA", "IL", "TX", "FL"];
-      const purposes = ["Debt Consolidation", "Home Improvement", "Medical Expenses", "Business Investment", "Major Purchase"];
-      
-      const testApps = [];
-      
-      for (let i = 0; i < 15; i++) {
-        const riskProfile = Math.random(); // Distribute between low, med, high risk
-        
-        let income, loanAmount, creditScore, prevDefaults, housingStatus, employment, status, probability;
-        
-        if (riskProfile > 0.6) {
-          // Low Risk (Approved)
-          income = Math.floor(Math.random() * (150000 - 80000) + 80000);
-          loanAmount = Math.floor(Math.random() * (30000 - 5000) + 5000);
-          creditScore = Math.floor(Math.random() * (850 - 720) + 720);
-          prevDefaults = "No";
-          housingStatus = "Owned (No Mortgage)";
-          employment = "Salaried";
-          status = "Approved";
-          probability = Math.random() * (0.98 - 0.85) + 0.85; // 85% to 98%
-        } else if (riskProfile > 0.3) {
-          // Medium Risk
-          income = Math.floor(Math.random() * (80000 - 45000) + 45000);
-          loanAmount = Math.floor(Math.random() * (50000 - 20000) + 20000);
-          creditScore = Math.floor(Math.random() * (719 - 600) + 600);
-          prevDefaults = Math.random() > 0.8 ? "Yes" : "No";
-          housingStatus = "Rented";
-          employment = "Self-Employed";
-          
-          if (creditScore > 650 && prevDefaults === "No") {
-            status = "Approved";
-            probability = Math.random() * (0.84 - 0.55) + 0.55;
-          } else {
-            status = "Rejected";
-            probability = Math.random() * (0.49 - 0.30) + 0.30;
-          }
-        } else {
-          // High Risk (Rejected)
-          income = Math.floor(Math.random() * (45000 - 20000) + 20000);
-          loanAmount = Math.floor(Math.random() * (100000 - 50000) + 50000);
-          creditScore = Math.floor(Math.random() * (599 - 300) + 300);
-          prevDefaults = "Yes";
-          housingStatus = "Living with Family";
-          employment = "Freelance";
-          status = "Rejected";
-          probability = Math.random() * (0.29 - 0.05) + 0.05; // 5% to 29%
-        }
 
-        const name = names[Math.floor(Math.random() * names.length)];
-        
-        testApps.push({
-          fullName: name,
-          email: `${name.split(' ')[0].toLowerCase()}@example.com`,
-          phone: `+1555${Math.floor(Math.random() * 9000000) + 1000000}`,
-          nationalId: `A-${Math.floor(Math.random() * 90000000) + 10000000}`,
-          age: Math.floor(Math.random() * (65 - 18) + 18),
-          maritalStatus: Math.random() > 0.5 ? "Single" : "Married",
-          streetAddress: `${Math.floor(Math.random() * 9999)} Main St`,
-          city: cities[Math.floor(Math.random() * cities.length)],
-          state: states[Math.floor(Math.random() * states.length)],
-          zipCode: `${Math.floor(Math.random() * 90000) + 10000}`,
-          housingStatus: housingStatus,
-          monthlyExpenses: Math.floor(income * (Math.random() * 0.4 + 0.1) / 12),
-          employment: employment,
-          jobTitle: "General Employee",
-          yearsAtJob: Math.floor(Math.random() * 15),
-          loanTerm: ["12", "24", "36", "48", "60"][Math.floor(Math.random() * 5)],
-          prevDefaults: prevDefaults,
-          loanAmount: loanAmount,
-          loanPurpose: purposes[Math.floor(Math.random() * purposes.length)],
-          employerName: "Corp Inc",
-          income: income,
-          creditScore: creditScore,
-          status: status,
-          probability: probability,
-          riskScore: probability * 10,
-          referenceId: `LN-TS${Math.floor(Math.random() * 9999)}`,
-          createdAt: serverTimestamp(),
-          updatedAt: serverTimestamp()
-        });
-      }
-
-      for (const app of testApps) {
-        await addDoc(collection(db, "applications"), app);
-      }
-      alert("Test data successfully generated! (High, Medium, and Low Risk)");
-    } catch (error) {
-      console.error("Error generating test data:", error);
-      alert("Failed to generate test data.");
-    }
-  };
 
   if (!isAuthenticated) {
     return (
@@ -176,12 +82,6 @@ export default function AdminDashboard() {
           <h1 className="text-4xl font-bold mb-2 tracking-tight">Staff <span className="text-blue-500">Verification</span> Portal</h1>
           <p className="text-white/40">Reviewing and managing loan applications with enhanced customer profiles.</p>
         </div>
-        <button 
-          onClick={generateTestData}
-          className="px-6 py-3 bg-white/5 hover:bg-white/10 rounded-xl font-bold text-xs uppercase tracking-widest text-white/60 hover:text-white transition-all border border-white/10"
-        >
-          Seed Test Data
-        </button>
       </div>
 
       {/* Stats Cards */}
@@ -245,18 +145,36 @@ export default function AdminDashboard() {
                       <div className="text-[10px] text-white/40 uppercase tracking-tighter">Income: ${Number(app.income).toLocaleString()}</div>
                     </td>
                     <td className="px-6 py-4">
-                      <div className="flex flex-col gap-1">
-                        <div className="flex items-center justify-between text-[8px] font-black uppercase text-white/40">
-                          <span>Risk Index</span>
-                          <span>{displayScore}%</span>
+                      {typeof app.probability === "number" ? (
+                        <div className="flex flex-col gap-1">
+                          <div className="flex items-center justify-between text-[8px] font-black uppercase text-white/40">
+                            <span>AI Approval Prob</span>
+                            <span>{Math.round(app.probability * 100)}%</span>
+                          </div>
+                          <div className="w-full h-1 bg-white/5 rounded-full overflow-hidden">
+                            <div
+                              className={`h-full ${app.probability >= 0.7 ? "bg-emerald-500" : app.probability >= 0.45 ? "bg-blue-500" : "bg-rose-500"}`}
+                              style={{ width: `${Math.min(Math.round(app.probability * 100), 100)}%` }}
+                            />
+                          </div>
+                          <span className={`text-[9px] font-black uppercase tracking-widest ${app.aiApproved ? "text-emerald-500" : "text-rose-500"}`}>
+                            {app.fuzzyLabel || (app.aiApproved ? "AI: Approve" : "AI: Deny")}
+                          </span>
                         </div>
-                        <div className="w-full h-1 bg-white/5 rounded-full overflow-hidden">
-                          <div className={`h-full ${displayScore > 75 ? 'bg-emerald-500' : displayScore > 50 ? 'bg-blue-500' : 'bg-rose-500'}`} style={{ width: `${Math.min(displayScore, 100)}%` }} />
+                      ) : (
+                        <div className="flex flex-col gap-1">
+                          <div className="flex items-center justify-between text-[8px] font-black uppercase text-white/40">
+                            <span>Risk Index</span>
+                            <span>{displayScore}%</span>
+                          </div>
+                          <div className="w-full h-1 bg-white/5 rounded-full overflow-hidden">
+                            <div className={`h-full ${displayScore > 75 ? 'bg-emerald-500' : displayScore > 50 ? 'bg-blue-500' : 'bg-rose-500'}`} style={{ width: `${Math.min(displayScore, 100)}%` }} />
+                          </div>
+                          <span className={`text-[9px] font-black uppercase tracking-widest ${displayScore > 75 ? 'text-emerald-500' : displayScore > 50 ? 'text-blue-500' : 'text-rose-500'}`}>
+                            {displayScore > 75 ? 'Low Risk' : displayScore > 50 ? 'Medium Risk' : 'High Risk'}
+                          </span>
                         </div>
-                        <span className={`text-[9px] font-black uppercase tracking-widest ${displayScore > 75 ? 'text-emerald-500' : displayScore > 50 ? 'text-blue-500' : 'text-rose-500'}`}>
-                          {displayScore > 75 ? 'Low Risk' : displayScore > 50 ? 'Medium Risk' : 'High Risk'}
-                        </span>
-                      </div>
+                      )}
                     </td>
                     <td className="px-6 py-4">
                       <span className={`px-2 py-1 rounded text-[9px] font-black uppercase tracking-widest border ${
@@ -336,7 +254,7 @@ export default function AdminDashboard() {
                     <div><label className="text-[10px] text-white/20 uppercase font-bold">Monthly Expenses</label><p className="text-sm font-bold text-rose-400">${Number(selectedApp.monthlyExpenses || 0).toLocaleString()}</p></div>
                     <div><label className="text-[10px] text-white/20 uppercase font-bold">Employer</label><p className="text-sm">{selectedApp.employerName} ({selectedApp.employment})</p></div>
                     <div><label className="text-[10px] text-white/20 uppercase font-bold">Job Title</label><p className="text-sm">{selectedApp.jobTitle} - {selectedApp.yearsAtJob} Years</p></div>
-                    <div><label className="text-[10px] text-white/20 uppercase font-bold">Credit Score</label><p className="text-sm font-bold">{Number(selectedApp.creditScore) > 100 ? Math.max(0, Math.round(((Number(selectedApp.creditScore) - 300) / 550) * 100)) : selectedApp.creditScore}%</p></div>
+                    <div><label className="text-[10px] text-white/20 uppercase font-bold">Credit Score</label><p className="text-sm font-bold">{Number(selectedApp.creditScore) > 100 ? `${selectedApp.creditScore} (${Math.max(0, Math.round(((Number(selectedApp.creditScore) - 300) / 550) * 100))}%)` : `${selectedApp.creditScore}%`}</p></div>
                   </div>
                 </div>
 
@@ -354,6 +272,22 @@ export default function AdminDashboard() {
                       <label className="text-[10px] text-white/20 uppercase font-bold">Previous Defaults</label>
                       <p className={`text-sm font-bold ${selectedApp.prevDefaults === 'Yes' || selectedApp.prevDefaults === 'نعم' ? 'text-rose-500' : 'text-emerald-500'}`}>{selectedApp.prevDefaults || "No"}</p>
                     </div>
+                    {typeof selectedApp.probability === "number" && (
+                      <div className="bg-blue-500/10 p-4 rounded-xl border border-blue-500/20 space-y-1">
+                        <label className="text-[10px] text-blue-400/80 uppercase font-bold">
+                          AI Assessment ({selectedApp.modelType || "XGBoost"})
+                        </label>
+                        <p className={`text-sm font-bold ${selectedApp.aiApproved ? "text-emerald-400" : "text-rose-400"}`}>
+                          {selectedApp.aiApproved ? "Recommend Approval" : "Recommend Denial"} ({Math.round(selectedApp.probability * 100)}%)
+                        </p>
+                        {selectedApp.fuzzyLabel && (
+                          <p className="text-xs text-white/60">
+                            Fuzzy Risk: {selectedApp.fuzzyLabel}
+                            {typeof selectedApp.fuzzyScore === "number" ? ` (${selectedApp.fuzzyScore.toFixed(2)})` : ""}
+                          </p>
+                        )}
+                      </div>
+                    )}
                   </div>
                 </div>
               </div>
